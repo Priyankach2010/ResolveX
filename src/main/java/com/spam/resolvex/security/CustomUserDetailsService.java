@@ -17,7 +17,7 @@ public class CustomUserDetailsService implements UserDetailsService {
     private UserDao userDao;
 
     @Override
-    @Transactional(readOnly = true)
+   
     public UserDetails loadUserByUsername(String email)
             throws UsernameNotFoundException {
 

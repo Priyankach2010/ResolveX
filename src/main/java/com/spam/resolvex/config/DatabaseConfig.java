@@ -24,7 +24,7 @@ public class DatabaseConfig {
 
         dataSource.setUsername("root");
 
-        dataSource.setPassword("YOUR_MYSQL_PASSWORD");
+        dataSource.setPassword("root");
 
         return dataSource;
     }

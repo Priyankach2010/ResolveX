@@ -1,51 +1,46 @@
 
 package com.spam.resolvex.dao.impl;
 
-import org.hibernate.Session;
-import org.hibernate.SessionFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
-
+import org.springframework.transaction.annotation.Transactional;
 import com.spam.resolvex.dao.UserDao;
 import com.spam.resolvex.entity.User;
+
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 
 @Repository
 public class UserDaoImpl implements UserDao {
 
-    @Autowired
-    private SessionFactory sessionFactory;
+    @PersistenceContext
+    private EntityManager entityManager;
 
     @Override
     public void save(User user) {
-
-        Session session = sessionFactory.getCurrentSession();
-
-        session.persist(user);
+        entityManager.persist(user);
     }
 
     @Override
     public boolean existsByEmail(String email) {
 
-        Session session = sessionFactory.getCurrentSession();
-
-        Long count = session.createQuery(
+        Long count = entityManager.createQuery(
                 "SELECT COUNT(u.userId) FROM User u WHERE u.email = :email",
                 Long.class)
                 .setParameter("email", email)
-                .uniqueResult();
+                .getSingleResult();
 
-        return count != null && count > 0;
+        return count > 0;
     }
 
     @Override
     public User findByEmail(String email) {
 
-        Session session = sessionFactory.getCurrentSession();
-
-        return session.createQuery(
+        return entityManager.createQuery(
                 "FROM User u WHERE u.email = :email",
                 User.class)
                 .setParameter("email", email)
-                .uniqueResult();
+                .getResultStream()
+                .findFirst()
+                .orElse(null);
     }
 }

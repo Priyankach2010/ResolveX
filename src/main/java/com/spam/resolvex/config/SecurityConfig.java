@@ -6,82 +6,59 @@ import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 
 import com.spam.resolvex.security.CustomAuthenticationSuccessHandler;
-import com.spam.resolvex.security.CustomUserDetailsService;
-
-import org.springframework.security.crypto.password.PasswordEncoder;
 
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
 
-    @Bean
-    public AuthenticationProvider authenticationProvider(
-            CustomUserDetailsService userDetailsService,
-            PasswordEncoder passwordEncoder) {
+	@Bean
+	public AuthenticationProvider authenticationProvider(UserDetailsService userDetailsService,
+			PasswordEncoder passwordEncoder) {
 
-        DaoAuthenticationProvider provider =
-                new DaoAuthenticationProvider();
+		DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
 
-        provider.setUserDetailsService(userDetailsService);
-        provider.setPasswordEncoder(passwordEncoder);
+		provider.setUserDetailsService(userDetailsService);
+		provider.setPasswordEncoder(passwordEncoder);
 
-        return provider;
-    }
+		return provider;
+	}
 
-    @Bean
-    public SecurityFilterChain securityFilterChain(
-            HttpSecurity http,
-            AuthenticationProvider authenticationProvider,
-            CustomAuthenticationSuccessHandler successHandler)
-            throws Exception {
+	@Bean
+	public SecurityFilterChain securityFilterChain(HttpSecurity http, AuthenticationProvider authenticationProvider,
+			CustomAuthenticationSuccessHandler successHandler) throws Exception {
 
-        http
-            .authenticationProvider(authenticationProvider)
+		http.authenticationProvider(authenticationProvider)
 
-            .authorizeHttpRequests(auth -> auth
+				.authorizeHttpRequests(auth -> auth
 
-                .requestMatchers(
-                    "/",
-                    "/login",
-                    "/register",
-                    "/resources/**"
-                ).permitAll()
+						.requestMatchers(new AntPathRequestMatcher("/"), new AntPathRequestMatcher("/login"),
+								new AntPathRequestMatcher("/register"), new AntPathRequestMatcher("/resources/**"),
+								new AntPathRequestMatcher("/css/**"), new AntPathRequestMatcher("/js/**"),
+								new AntPathRequestMatcher("/images/**"))
+						.permitAll()
 
-                .requestMatchers("/citizen/**")
-                    .hasRole("CITIZEN")
+						.requestMatchers(new AntPathRequestMatcher("/citizen/**")).hasRole("CITIZEN")
 
-                .requestMatchers("/officer/**")
-                    .hasRole("DEPARTMENT_OFFICER")
+						.requestMatchers(new AntPathRequestMatcher("/officer/**")).hasRole("DEPARTMENT_OFFICER")
 
-                .requestMatchers("/admin/**")
-                    .hasRole("ADMIN")
+						.requestMatchers(new AntPathRequestMatcher("/admin/**")).hasRole("ADMIN")
 
-                .anyRequest().authenticated()
-            )
+						.anyRequest().authenticated())
 
-            .formLogin(form -> form
-                .loginPage("/login")
-                .loginProcessingUrl("/login")
-                .successHandler(successHandler)
-                .failureUrl("/login?error")
-                .permitAll()
-            )
+				.formLogin(form -> form.loginPage("/login").loginProcessingUrl("/login").successHandler(successHandler)
+						.failureUrl("/login?error").permitAll())
 
-            .logout(logout -> logout
-                .logoutUrl("/logout")
-                .logoutSuccessUrl("/login?logout")
-                .invalidateHttpSession(true)
-                .deleteCookies("JSESSIONID")
-                .permitAll()
-            )
+				.logout(logout -> logout.logoutUrl("/logout").logoutSuccessUrl("/login?logout")
+						.invalidateHttpSession(true).deleteCookies("JSESSIONID").permitAll())
 
-            .sessionManagement(session -> session
-                .sessionFixation(fixation -> fixation.migrateSession())
-            );
+				.sessionManagement(session -> session.sessionFixation(fixation -> fixation.migrateSession()));
 
-        return http.build();
-    }
+		return http.build();
+	}
 }
