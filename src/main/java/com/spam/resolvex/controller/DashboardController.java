@@ -1,13 +1,25 @@
 package com.spam.resolvex.controller;
 
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+
+import com.spam.resolvex.security.CustomUserDetails;
 
 @Controller
 public class DashboardController {
 
     @GetMapping("/citizen/dashboard")
-    public String citizenDashboard() {
+    public String citizenDashboard(
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            Model model) {
+
+        model.addAttribute(
+            "citizenName",
+            userDetails.getUser().getFullName()
+        );
+
         return "citizen/dashboard";
     }
 

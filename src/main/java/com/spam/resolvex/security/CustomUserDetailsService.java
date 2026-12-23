@@ -1,6 +1,8 @@
+
 package com.spam.resolvex.security;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import java.util.Locale;
+
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -13,19 +15,24 @@ import com.spam.resolvex.entity.User;
 @Service
 public class CustomUserDetailsService implements UserDetailsService {
 
-    @Autowired
-    private UserDao userDao;
+    private final UserDao userDao;
+
+    public CustomUserDetailsService(UserDao userDao) {
+        this.userDao = userDao;
+    }
 
     @Override
-   
+    @Transactional(readOnly = true)
     public UserDetails loadUserByUsername(String email)
             throws UsernameNotFoundException {
 
-        User user = userDao.findByEmail(email);
+        String normalizedEmail = email.trim().toLowerCase(Locale.ROOT);
+
+        User user = userDao.findByEmail(normalizedEmail);
 
         if (user == null) {
             throw new UsernameNotFoundException(
-                "User not found with email: " + email
+                "No account found with email: " + normalizedEmail
             );
         }
 
