@@ -65,26 +65,29 @@ body {
 			<form:form modelAttribute="registrationDTO" method="post"
 				action="${pageContext.request.contextPath}/register">
 
-				<div class="mb-3">
+				<input type="hidden" name="${_csrf.parameterName}"
+					value="${_csrf.token}">
 
+				<div class="mb-3">
 					<label>Full Name</label>
 
-					<form:input path="fullName" cssClass="form-control"
-						placeholder="Enter your full name" />
+					<form:input path="fullName" type="text" cssClass="form-control"
+						placeholder="Enter your full name" required="required"
+						minlength="3" maxlength="100" autocomplete="name" />
 
 					<form:errors path="fullName" cssClass="error" />
-
 				</div>
 
 				<div class="mb-3">
-
 					<label>Email Address</label>
 
 					<form:input path="email" type="email" cssClass="form-control"
-						placeholder="Enter your email" />
+						placeholder="Enter your email" required="required" maxlength="150"
+						pattern="[A-Za-z0-9._%+-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*\.[A-Za-z]{2,}"
+						title="Enter a valid email address, e.g. user@gmail.com"
+						autocomplete="email" />
 
 					<form:errors path="email" cssClass="error" />
-
 				</div>
 
 				<div class="mb-3">

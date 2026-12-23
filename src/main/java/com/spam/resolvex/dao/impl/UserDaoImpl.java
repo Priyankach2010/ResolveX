@@ -1,8 +1,11 @@
 
 package com.spam.resolvex.dao.impl;
 
+import java.util.List;
+
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
+
 import com.spam.resolvex.dao.UserDao;
 import com.spam.resolvex.entity.User;
 
@@ -16,11 +19,13 @@ public class UserDaoImpl implements UserDao {
     private EntityManager entityManager;
 
     @Override
+    @Transactional
     public void save(User user) {
         entityManager.persist(user);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public boolean existsByEmail(String email) {
 
         Long count = entityManager.createQuery(
@@ -33,14 +38,16 @@ public class UserDaoImpl implements UserDao {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public User findByEmail(String email) {
 
-        return entityManager.createQuery(
+        List<User> users = entityManager.createQuery(
                 "FROM User u WHERE u.email = :email",
                 User.class)
                 .setParameter("email", email)
-                .getResultStream()
-                .findFirst()
-                .orElse(null);
+                .setMaxResults(1)
+                .getResultList();
+
+        return users.isEmpty() ? null : users.get(0);
     }
 }

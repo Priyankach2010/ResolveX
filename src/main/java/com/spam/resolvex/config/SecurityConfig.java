@@ -17,48 +17,82 @@ import com.spam.resolvex.security.CustomAuthenticationSuccessHandler;
 @EnableWebSecurity
 public class SecurityConfig {
 
-	@Bean
-	public AuthenticationProvider authenticationProvider(UserDetailsService userDetailsService,
-			PasswordEncoder passwordEncoder) {
+    @Bean
+    public AuthenticationProvider authenticationProvider(
+            UserDetailsService userDetailsService,
+            PasswordEncoder passwordEncoder) {
 
-		DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
+        DaoAuthenticationProvider provider =
+                new DaoAuthenticationProvider();
 
-		provider.setUserDetailsService(userDetailsService);
-		provider.setPasswordEncoder(passwordEncoder);
+        provider.setUserDetailsService(userDetailsService);
+        provider.setPasswordEncoder(passwordEncoder);
 
-		return provider;
-	}
+        return provider;
+    }
 
-	@Bean
-	public SecurityFilterChain securityFilterChain(HttpSecurity http, AuthenticationProvider authenticationProvider,
-			CustomAuthenticationSuccessHandler successHandler) throws Exception {
+    @Bean
+    public SecurityFilterChain securityFilterChain(
+            HttpSecurity http,
+            AuthenticationProvider authenticationProvider,
+            CustomAuthenticationSuccessHandler successHandler)
+            throws Exception {
 
-		http.authenticationProvider(authenticationProvider)
+        http.authenticationProvider(authenticationProvider)
 
-				.authorizeHttpRequests(auth -> auth
+            .authorizeHttpRequests(auth -> auth
 
-						.requestMatchers(new AntPathRequestMatcher("/"), new AntPathRequestMatcher("/login"),
-								new AntPathRequestMatcher("/register"), new AntPathRequestMatcher("/resources/**"),
-								new AntPathRequestMatcher("/css/**"), new AntPathRequestMatcher("/js/**"),
-								new AntPathRequestMatcher("/images/**"))
-						.permitAll()
+                .requestMatchers(
+                    new AntPathRequestMatcher("/"),
+                    new AntPathRequestMatcher("/login"),
+                    new AntPathRequestMatcher("/register"),
+                    new AntPathRequestMatcher("/resources/**"),
+                    new AntPathRequestMatcher("/css/**"),
+                    new AntPathRequestMatcher("/js/**"),
+                    new AntPathRequestMatcher("/images/**")
+                ).permitAll()
 
-						.requestMatchers(new AntPathRequestMatcher("/citizen/**")).hasRole("CITIZEN")
+                .requestMatchers(
+                    new AntPathRequestMatcher("/citizen/**")
+                ).hasRole("CITIZEN")
 
-						.requestMatchers(new AntPathRequestMatcher("/officer/**")).hasRole("DEPARTMENT_OFFICER")
+                .requestMatchers(
+                    new AntPathRequestMatcher("/profile")
+                ).hasRole("CITIZEN")
 
-						.requestMatchers(new AntPathRequestMatcher("/admin/**")).hasRole("ADMIN")
+                .requestMatchers(
+                    new AntPathRequestMatcher("/officer/**")
+                ).hasRole("DEPARTMENT_OFFICER")
 
-						.anyRequest().authenticated())
+                .requestMatchers(
+                    new AntPathRequestMatcher("/admin/**")
+                ).hasRole("ADMIN")
 
-				.formLogin(form -> form.loginPage("/login").loginProcessingUrl("/login").successHandler(successHandler)
-						.failureUrl("/login?error").permitAll())
+                .anyRequest().authenticated()
+            )
 
-				.logout(logout -> logout.logoutUrl("/logout").logoutSuccessUrl("/login?logout")
-						.invalidateHttpSession(true).deleteCookies("JSESSIONID").permitAll())
+            .formLogin(form -> form
+                .loginPage("/login")
+                .loginProcessingUrl("/login")
+                .successHandler(successHandler)
+                .failureUrl("/login?error")
+                .permitAll()
+            )
 
-				.sessionManagement(session -> session.sessionFixation(fixation -> fixation.migrateSession()));
+            .logout(logout -> logout
+                .logoutUrl("/logout")
+                .logoutSuccessUrl("/login?logout")
+                .invalidateHttpSession(true)
+                .deleteCookies("JSESSIONID")
+                .permitAll()
+            )
 
-		return http.build();
-	}
+            .sessionManagement(session ->
+                session.sessionFixation(
+                    fixation -> fixation.migrateSession()
+                )
+            );
+
+        return http.build();
+    }
 }

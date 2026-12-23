@@ -18,61 +18,51 @@ import jakarta.validation.Valid;
 @Controller
 public class RegistrationController {
 
-    private final RegistrationService registrationService;
+	private final RegistrationService registrationService;
 
-    private final RegistrationValidator registrationValidator;
+	private final RegistrationValidator registrationValidator;
 
-    public RegistrationController(
-            RegistrationService registrationService,
-            RegistrationValidator registrationValidator) {
+	public RegistrationController(RegistrationService registrationService,
+			RegistrationValidator registrationValidator) {
 
-        this.registrationService = registrationService;
-        this.registrationValidator = registrationValidator;
-    }
+		this.registrationService = registrationService;
+		this.registrationValidator = registrationValidator;
+	}
 
-    @InitBinder("registrationDTO")
-    public void initBinder(WebDataBinder binder) {
+	@InitBinder("registrationDTO")
+	public void initBinder(WebDataBinder binder) {
 
-        binder.addValidators(registrationValidator);
-    }
+		binder.addValidators(registrationValidator);
+	}
 
-    @GetMapping("/register")
-    public String showRegistrationPage(Model model) {
+	@GetMapping("/register")
+	public String showRegistrationPage(Model model) {
 
-        model.addAttribute(
-            "registrationDTO",
-            new RegistrationDTO()
-        );
+		model.addAttribute("registrationDTO", new RegistrationDTO());
 
-        return "registration";
-    }
+		return "registration";
+	}
 
-    @PostMapping("/register")
-    public String registerCitizen(
-            @Valid @ModelAttribute("registrationDTO")
-            RegistrationDTO dto,
-            BindingResult result,
-            Model model) {
+	@PostMapping("/register")
+	public String registerCitizen(@Valid @ModelAttribute("registrationDTO") RegistrationDTO dto, BindingResult result,
+			Model model) {
 
-        if (result.hasErrors()) {
+		if (result.hasErrors()) {
 
-            return "registration";
-        }
+			return "registration";
+		}
 
-        try {
+		try {
 
-            registrationService.registerCitizen(dto);
+			registrationService.registerCitizen(dto);
 
-            return "redirect:/login?registered";
+			return "redirect:/login?registered";
 
-        } catch (IllegalArgumentException ex) {
+		} catch (IllegalArgumentException ex) {
 
-            model.addAttribute(
-                "registrationError",
-                ex.getMessage()
-            );
+			model.addAttribute("registrationError", ex.getMessage());
 
-            return "registration";
-        }
-    }
+			return "registration";
+		}
+	}
 }
