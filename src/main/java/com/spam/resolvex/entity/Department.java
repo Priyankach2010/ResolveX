@@ -1,8 +1,5 @@
 package com.spam.resolvex.entity;
 
-
-
-
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
