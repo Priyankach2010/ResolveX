@@ -12,24 +12,27 @@ import com.spam.resolvex.entity.User;
 @Controller
 public class ProfileController {
 
-	private final UserDao userDAO;
+    private final UserDao userDao;
 
-	public ProfileController(UserDao userDAO) {
+    public ProfileController(UserDao userDao) {
+        this.userDao = userDao;
+    }
 
-		this.userDAO = userDAO;
-	}
+    @GetMapping("/profile")
+    public String showProfile(Principal principal, Model model) {
 
-	@GetMapping("/profile")
-	public String showProfile(Principal principal, Model model) {
+        if (principal == null) {
+            return "redirect:/login";
+        }
 
-		User user = userDAO.findByEmail(principal.getName());
+        User user = userDao.findByEmail(principal.getName());
 
-		if (user == null) {
-			return "redirect:/login";
-		}
+        if (user == null) {
+            return "redirect:/login";
+        }
 
-		model.addAttribute("user", user);
+        model.addAttribute("user", user);
 
-		return "profile";
-	}
+        return "profile";
+    }
 }

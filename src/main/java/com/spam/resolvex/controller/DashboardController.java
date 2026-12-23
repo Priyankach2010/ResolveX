@@ -15,10 +15,9 @@ public class DashboardController {
             @AuthenticationPrincipal CustomUserDetails userDetails,
             Model model) {
 
-        model.addAttribute(
-            "citizenName",
-            userDetails.getUser().getFullName()
-        );
+        model.addAttribute("citizen", userDetails.getUser());
+        model.addAttribute("citizenName",
+                userDetails.getUser().getFullName());
 
         return "citizen/dashboard";
     }
