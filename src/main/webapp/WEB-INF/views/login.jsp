@@ -1,4 +1,3 @@
-
 <%@ page language="java" contentType="text/html; charset=UTF-8"
 	pageEncoding="UTF-8"%>
 
@@ -17,59 +16,110 @@
 	rel="stylesheet">
 
 <style>
+:root {
+	--primary: #1B365D;
+	--primary-hover: #294B78;
+	--background: #F8FAFA;
+	--card: #FFFFFF;
+	--border: #DCE4ED;
+	--text: #26364A;
+	--muted: #758397;
+}
+
 body {
-	background: #f1f5f2;
+	background: var(--background);
 	min-height: 100vh;
 	display: flex;
 	align-items: center;
 	justify-content: center;
 	font-family: Arial, sans-serif;
+	color: var(--text);
+	padding: 20px;
 }
 
 .login-card {
 	width: 100%;
-	max-width: 430px;
-	background: white;
-	padding: 35px;
-	border-radius: 15px;
-	box-shadow: 0 5px 25px rgba(0, 0, 0, 0.08);
+	max-width: 440px;
+	background: var(--card);
+	padding: 38px;
+	border: 1px solid var(--border);
+	border-radius: 12px;
+	box-shadow: 0 5px 20px rgba(27, 54, 93, 0.08);
 }
 
 .brand {
-	color: #405b38;
+	color: var(--primary);
 	font-size: 30px;
 	font-weight: bold;
+	letter-spacing: 0.5px;
 }
 
 .subtitle {
-	color: #777;
+	color: var(--muted);
 	font-size: 14px;
+	line-height: 1.5;
 }
 
-.form-control {
-	padding: 12px;
-}
-
-.btn-login {
-	background: #405b38;
-	color: white;
-	padding: 12px;
+.welcome-title {
+	color: var(--text);
 	font-weight: 600;
 }
 
+.form-label {
+	color: var(--text);
+	font-size: 14px;
+	font-weight: 600;
+	margin-bottom: 7px;
+}
+
+.form-control {
+	padding: 11px 12px;
+	border: 1px solid var(--border);
+	border-radius: 7px;
+	font-size: 14px;
+}
+
+.form-control:focus {
+	border-color: var(--primary);
+	box-shadow: 0 0 0 0.2rem rgba(27, 54, 93, 0.12);
+}
+
+.btn-login {
+	background: var(--primary);
+	color: #FFFFFF;
+	padding: 11px;
+	font-weight: 600;
+	border: 1px solid var(--primary);
+	border-radius: 7px;
+	transition: 0.2s ease;
+}
+
 .btn-login:hover {
-	background: #30462a;
-	color: white;
+	background: var(--primary-hover);
+	border-color: var(--primary-hover);
+	color: #FFFFFF;
 }
 
 .register-link {
-	color: #405b38;
+	color: var(--primary);
 	font-weight: 600;
 	text-decoration: none;
 }
 
 .register-link:hover {
+	color: var(--primary-hover);
 	text-decoration: underline;
+}
+
+.alert {
+	font-size: 13px;
+	border-radius: 7px;
+}
+
+@media ( max-width : 576px) {
+	.login-card {
+		padding: 28px 22px;
+	}
 }
 </style>
 </head>
@@ -82,12 +132,12 @@ body {
 
 			<h1 class="brand">ResolveX</h1>
 
-			<p class="subtitle">AI-Powered Public Issue Reporting &
+			<p class="subtitle">AI-Powered Public Issue Reporting &amp;
 				Resolution Platform</p>
 
-			<h4 class="mt-4">Welcome Back</h4>
+			<h4 class="welcome-title mt-4">Welcome Back</h4>
 
-			<p class="text-muted">Login to access your account</p>
+			<p class="subtitle">Login to access your account</p>
 
 		</div>
 
@@ -148,7 +198,7 @@ body {
 		<!-- Registration -->
 		<div class="text-center mt-4">
 
-			<p class="text-muted mb-0">
+			<p class="subtitle mb-0">
 				Don't have an account? <a
 					href="${pageContext.request.contextPath}/register"
 					class="register-link"> Register here </a>
